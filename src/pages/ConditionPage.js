@@ -189,126 +189,17 @@ function ConditionPage() {
 
       {/* Content */}
       <div className="max-w-5xl mx-auto px-6 py-12">
-        {/* Quick Review Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-12"
-        >
-          <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
-            Quick Review
-          </h2>
-          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-            {quickReviewStructured.map((item, index) => (
-              <div key={index} className="mb-4 last:mb-0">
-                {item.type === 'section' && (
-                  <div>
-                    <h3 className="text-xl font-heading text-white mb-3">{item.title}</h3>
-                    <p className="text-white/90 leading-relaxed">{item.content}</p>
-                  </div>
-                )}
-                {item.type === 'bullet' && (
-                  <div className="flex gap-3">
-                    <span className="text-white/60 mt-1 flex-shrink-0">•</span>
-                    <p className="text-white/90 leading-relaxed">{item.content}</p>
-                  </div>
-                )}
-                {item.type === 'text' && (
-                  <p className="text-white/90 leading-relaxed">{item.content}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        </motion.div>
 
-        {/* Treatment Summary Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
-            Treatment Summary
-          </h2>
-          <div className="space-y-6">
-            {treatmentSections.map((section, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.05 }}
-                className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20"
-              >
-                {section.title && (
-                  <h3 className="text-2xl font-heading text-white mb-4">{section.title}</h3>
-                )}
-                <div className="text-white/90 leading-relaxed whitespace-pre-wrap">
-                  {section.content.split(/•/).filter(p => p.trim()).map((para, i) => (
-                    <div key={i} className="mb-3 last:mb-0">
-                      {section.content.includes('•') ? (
-                        <div className="flex gap-3">
-                          <span className="text-white/60 mt-1 flex-shrink-0">•</span>
-                          <p>{para.trim()}</p>
-                        </div>
-                      ) : (
-                        <p>{para.trim()}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Conventional Medication (Allopathic) Section */}
-        {condition.prescribed_medication && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="mb-12"
-          >
-            <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
-              Conventional Medication (Allopathic)
-            </h2>
-            <div className="bg-blue-500/10 backdrop-blur-sm rounded-2xl p-8 border border-blue-400/30">
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-xl font-heading text-white mb-2">Adult Dosage</h3>
-                  <p className="text-white/90 leading-relaxed italic">
-                    {condition.prescribed_medication.Adult}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-xl font-heading text-white mb-2">Child Dosage</h3>
-                  <p className="text-white/90 leading-relaxed italic">
-                    {condition.prescribed_medication.Child}
-                  </p>
-                </div>
-                <div className="pt-4 border-t border-white/10">
-                  <p className="text-xs text-white/60 italic leading-relaxed">
-                    Disclaimer: This provides standard pharmacological reference data for educational purposes.
-                    The best medicine varies heavily based on a patient's exact medical history.
-                    Pediatric dosages are almost exclusively weight-based. Always consult a licensed physician.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Clinical Imaging Section */}
+        {/* Clinical Imaging Section — moved to top */}
         {condition.images && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.1 }}
             className="mb-12"
           >
             <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
-              Clinical Imaging Reference
+              Clinical Reference
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Adult Image */}
@@ -351,7 +242,119 @@ function ConditionPage() {
             </div>
           </motion.div>
         )}
+
+        {/* Quick Review Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-12"
+        >
+          <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
+            Quick Review
+          </h2>
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+            {quickReviewStructured.map((item, index) => (
+              <div key={index} className="mb-4 last:mb-0">
+                {item.type === 'section' && (
+                  <div>
+                    <h3 className="text-xl font-heading text-white mb-3">{item.title}</h3>
+                    <p className="text-white/90 leading-relaxed">{item.content}</p>
+                  </div>
+                )}
+                {item.type === 'bullet' && (
+                  <div className="flex gap-3">
+                    <span className="text-white/60 mt-1 flex-shrink-0">•</span>
+                    <p className="text-white/90 leading-relaxed">{item.content}</p>
+                  </div>
+                )}
+                {item.type === 'text' && (
+                  <p className="text-white/90 leading-relaxed">{item.content}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Treatment Summary Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mb-12"
+        >
+          <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
+            Treatment Summary
+          </h2>
+          <div className="space-y-6">
+            {treatmentSections.map((section, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 + index * 0.05 }}
+                className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20"
+              >
+                {section.title && (
+                  <h3 className="text-2xl font-heading text-white mb-4">{section.title}</h3>
+                )}
+                <div className="text-white/90 leading-relaxed whitespace-pre-wrap">
+                  {section.content.split(/•/).filter(p => p.trim()).map((para, i) => (
+                    <div key={i} className="mb-3 last:mb-0">
+                      {section.content.includes('•') ? (
+                        <div className="flex gap-3">
+                          <span className="text-white/60 mt-1 flex-shrink-0">•</span>
+                          <p>{para.trim()}</p>
+                        </div>
+                      ) : (
+                        <p>{para.trim()}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Conventional Medication (Allopathic) Section */}
+        {condition.prescribed_medication && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mb-12"
+          >
+            <h2 className="text-sm font-mono uppercase tracking-wider mb-6 text-white/80">
+              Conventional Medication (Allopathic)
+            </h2>
+            <div className="bg-blue-500/10 backdrop-blur-sm rounded-2xl p-8 border border-blue-400/30">
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-xl font-heading text-white mb-2">Adult Dosage</h3>
+                  <p className="text-white/90 leading-relaxed italic">
+                    {condition.prescribed_medication.Adult}
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-xl font-heading text-white mb-2">Child Dosage</h3>
+                  <p className="text-white/90 leading-relaxed italic">
+                    {condition.prescribed_medication.Child}
+                  </p>
+                </div>
+                <div className="pt-4 border-t border-white/10">
+                  <p className="text-xs text-white/60 italic leading-relaxed">
+                    Disclaimer: This provides standard pharmacological reference data for educational purposes.
+                    The best medicine varies heavily based on a patient's exact medical history.
+                    Pediatric dosages are almost exclusively weight-based. Always consult a licensed physician.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
       </div>
+
     </div>
   );
 }
