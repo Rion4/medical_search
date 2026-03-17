@@ -4,6 +4,10 @@ import { Search, Leaf, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import CONDITIONS_DATA from "../data/dummy_conditions.json";
+import { useLanguage } from "../context/LanguageContext";
+import { t } from "../translations";
+import LanguageToggle from "../components/LanguageToggle";
+import { useTranslatedResults } from "../hooks/useTranslatedCondition";
 
 function HomePage() {
   const location = useLocation();
@@ -12,6 +16,8 @@ function HomePage() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const translatedResults = useTranslatedResults(results, language);
 
   // Simple fuzzy match function
   const fuzzyMatch = (query, text) => {
@@ -33,7 +39,7 @@ function HomePage() {
 
   const handleSearch = async (searchQuery) => {
     if (!searchQuery || searchQuery.trim().length < 2) {
-      toast.error("Please enter at least 2 characters");
+      toast.error(t(language, "searchError"));
       return;
     }
 
@@ -61,11 +67,11 @@ function HomePage() {
         setResults(limitedResults);
 
         if (limitedResults.length === 0) {
-          toast.info("Nature has many secrets, but we couldn't find that one.");
+          toast.info(t(language, "noResults"));
         }
       } catch (error) {
         console.error("Search error:", error);
-        toast.error("Search failed. Please try again.");
+        toast.error(t(language, "searchFailed"));
       } finally {
         setLoading(false);
       }
@@ -84,20 +90,25 @@ function HomePage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Background: Gloomy Forest */}
+      {/* Language Toggle — fixed top-right */}
+      <div className="fixed top-4 right-4 z-50">
+        <LanguageToggle />
+      </div>
+
+      {/* Background: Gloomy Forest - Lightened */}
       <div
         className="absolute inset-0 bg-cover bg-center z-0"
         style={{
           backgroundImage: "url('https://images.unsplash.com/photo-1448375240586-882707db888b?crop=entropy&cs=srgb&fm=jpg&q=90&w=1920')"
         }}
       >
-        {/* Multi-layer dark overlay for depth */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-[#0a1a0f]/60 to-black/80"></div>
-        <div className="absolute inset-0 bg-[#0d2015]/30"></div>
+        {/* Multi-layer dark overlay for depth - Lightened opacity */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-[#0a1a0f]/40 to-black/60"></div>
+        <div className="absolute inset-0 bg-[#0d2015]/20"></div>
       </div>
 
       {/* Content */}
-      <div className="relative z-10">
+      <div className="relative z-10 h-screen overflow-hidden">
         <AnimatePresence mode="wait">
           {!searchMode ? (
             <motion.div
@@ -105,97 +116,100 @@ function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-col items-center justify-center min-h-screen px-6 relative"
+              transition={{ duration: 0.8 }}
+              className="flex flex-col items-center justify-between h-full px-6 py-12 relative"
             >
-              {/* Natural Medicine Centerpiece Image */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1.2, ease: "easeOut" }}
-                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                style={{ zIndex: 0 }}
-              >
-                <div className="relative w-full max-w-2xl mx-auto">
-                  <img
-                    src="/medicine-centerpiece.jpg"
-                    alt="Natural medicine herbs and bottles"
-                    className="w-full h-96 object-cover"
-                    style={{
-                      maskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 25%, transparent 80%)',
-                      WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 25%, transparent 80%)',
-                      opacity: 0.45,
-                      filter: 'saturate(1.3) brightness(0.75)'
-                    }}
-                  />
-                  {/* Glow ring */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background: 'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(46,100,62,0.18) 0%, transparent 70%)'
-                    }}
-                  />
-                </div>
-              </motion.div>
-
-              {/* Content sits above image overlay */}
-              <div className="relative z-10 flex flex-col items-center">
-                {/* Logo/Icon */}
+              {/* Content stack */}
+              <div className="relative z-10 flex flex-col items-center w-full max-w-5xl h-full justify-evenly">
                 <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="mb-8"
+                  initial={{ opacity: 0, y: -30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2, duration: 1.2, ease: "easeOut" }}
+                  className="flex flex-col items-center"
                 >
-                  <div className="w-20 h-20 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center border-2 border-primary/40">
-                    <Leaf className="w-10 h-10 text-white" strokeWidth={1.5} />
+                  <h1
+                    className="text-7xl sm:text-8xl lg:text-[110px] font-heading text-white text-center tracking-[-0.04em] font-bold"
+                    style={{
+                      fontFamily: "'Outfit', sans-serif",
+                      textShadow: '0 4px 50px rgba(0,0,0,0.6), 0 0 100px rgba(46,100,62,0.4)',
+                    }}
+                  >
+                    {t(language, "appTitle")}
+                  </h1>
+                </motion.div>
+
+                {/* Ayurvedic Medicine Centerpiece Image - Seamless Merge & Enhanced Visibility */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 1.1 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    y: [0, -10, 0]
+                  }}
+                  transition={{
+                    opacity: { duration: 2, delay: 0.4 },
+                    scale: { duration: 2, delay: 0.4 },
+                    y: {
+                      duration: 6,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }
+                  }}
+                  className="relative w-full flex justify-center py-2"
+                >
+                  <div className="relative w-full max-w-4xl aspect-[21/9] lg:aspect-[4/1]">
+                    <img
+                      src="/medicine-centerpiece.jpg"
+                      alt="Natural medicine herbs and bottles"
+                      className="w-full h-full object-cover"
+                      style={{
+                        maskImage: 'radial-gradient(ellipse 70% 85% at 50% 50%, black 20%, transparent 95%)',
+                        WebkitMaskImage: 'radial-gradient(ellipse 70% 85% at 50% 50%, black 20%, transparent 95%)',
+                        opacity: 0.85,
+                        filter: 'saturate(1.3) brightness(0.95) contrast(1.05)',
+                        mixBlendMode: 'screen'
+                      }}
+                    />
+                    {/* Atmospheric Glow Overlay */}
+                    <div className="absolute inset-0 bg-radial-gradient from-emerald-500/15 via-transparent to-transparent opacity-70 pointer-events-none" />
                   </div>
                 </motion.div>
 
-                {/* Title */}
-                <motion.h1
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4, duration: 0.8 }}
-                  className="text-4xl sm:text-5xl lg:text-6xl font-heading text-white text-center mb-2 tracking-tight"
-                  style={{ textShadow: '0 2px 24px rgba(0,0,0,0.8), 0 0 60px rgba(46,100,62,0.3)' }}
-                >
-                  Health and Wealth
-                </motion.h1>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8 }}
-                  className="text-xl sm:text-2xl font-heading text-white/70 text-center mb-4 italic tracking-wide"
-                  style={{ textShadow: '0 1px 12px rgba(0,0,0,0.9)' }}
-                >
-                  The Encyclopedia of Natural Medicine
-                </motion.p>
+                {/* Bottom Section: Subtitle & CTA */}
+                <div className="flex flex-col items-center space-y-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6, duration: 1 }}
+                    className="flex flex-col items-center"
+                  >
+                    <p
+                      className="text-2xl sm:text-3xl lg:text-4xl font-heading text-white text-center tracking-[0.2em] font-medium uppercase mb-3"
+                      style={{
+                        fontFamily: "'Outfit', sans-serif",
+                        textShadow: '0 2px 20px rgba(0,0,0,0.8)'
+                      }}
+                    >
+                      {t(language, "appSubtitle")}
+                    </p>
+                    <p className="text-base sm:text-lg text-white/50 text-center max-w-xl font-light tracking-tight uppercase">
+                      {t(language, "appDescription")}
+                    </p>
+                  </motion.div>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                  className="text-lg sm:text-xl text-white/75 text-center mb-12 max-w-2xl"
-                  style={{ textShadow: '0 1px 12px rgba(0,0,0,0.9)' }}
-                >
-                  Explore natural treatments and holistic remedies for 80+ health conditions
-                </motion.p>
-
-                {/* CTA Button */}
-                <motion.button
-                  data-testid="begin-search-button"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8, duration: 0.8 }}
-                  whileHover={{ scale: 1.05, boxShadow: "0 10px 40px rgba(46, 79, 62, 0.5)" }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setSearchMode(true)}
-                  className="px-10 py-5 bg-primary text-white rounded-full font-heading text-lg shadow-soft hover:bg-primary/90 border border-primary/40 backdrop-blur-sm flex items-center gap-3"
-                >
-                  <Search className="w-5 h-5" />
-                  Begin Your Search
-                </motion.button>
+                  <motion.button
+                    data-testid="begin-search-button"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.8, duration: 1 }}
+                    whileHover={{ scale: 1.02, boxShadow: "0 0 50px rgba(46, 79, 62, 0.4)" }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setSearchMode(true)}
+                    className="px-14 py-4 bg-primary/80 hover:bg-primary text-white rounded-full font-heading text-xl tracking-wide border border-white/20 backdrop-blur-md transition-all duration-500"
+                  >
+                    {t(language, "beginSearch")}
+                  </motion.button>
+                </div>
               </div>
             </motion.div>
           ) : (
@@ -214,14 +228,13 @@ function HomePage() {
                   className="bg-white/80 backdrop-blur-xl border border-white/40 shadow-lg rounded-2xl p-6"
                 >
                   <div className="flex items-center gap-4">
-                    <Search className="w-6 h-6 text-muted-foreground flex-shrink-0" />
                     <input
                       data-testid="search-input"
                       type="text"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Search for a condition (e.g., Acne, Diabetes, Anxiety)..."
+                      placeholder={t(language, "searchPlaceholder")}
                       className="flex-1 bg-transparent border-none outline-none text-lg placeholder:text-muted-foreground text-foreground"
                       autoFocus
                     />
@@ -231,7 +244,7 @@ function HomePage() {
                       disabled={loading}
                       className="px-6 py-3 bg-primary text-white rounded-full hover:bg-primary/90 font-medium shadow-sm disabled:opacity-50"
                     >
-                      {loading ? "Searching..." : "Search"}
+                      {loading ? t(language, "searching") : t(language, "searchButton")}
                     </button>
                     <button
                       data-testid="close-search-button"
@@ -253,10 +266,11 @@ function HomePage() {
                 {loading && (
                   <div className="flex justify-center items-center py-20">
                     <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                      animate={{ opacity: [0.4, 1, 0.4] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                      className="text-primary font-heading text-xl tracking-widest uppercase"
                     >
-                      <Leaf className="w-12 h-12 text-primary" />
+                      {t(language, "searching")}
                     </motion.div>
                   </div>
                 )}
@@ -267,7 +281,7 @@ function HomePage() {
                     animate={{ opacity: 1 }}
                     className="grid grid-cols-1 md:grid-cols-2 gap-6"
                   >
-                    {results.map((result, index) => (
+                    {translatedResults.map((result, index) => (
                       <motion.div
                         key={index}
                         data-testid={`result-card-${index}`}
@@ -279,13 +293,13 @@ function HomePage() {
                         className="bg-card border border-border/60 hover:border-primary/30 p-6 rounded-xl shadow-sm hover:shadow-soft cursor-pointer"
                       >
                         <h3 className="text-xl font-heading text-foreground mb-3">
-                          {result.condition_name}
+                          {result.condition_name_display || result.condition_name}
                         </h3>
                         <p className="text-sm text-muted-foreground line-clamp-3">
                           {result.quick_review.substring(0, 150)}...
                         </p>
                         <p className="text-xs text-accent font-mono mt-3">
-                          Match: {Math.round(result.match_score * 100)}%
+                          {t(language, "matchScore")}: {Math.round(result.match_score * 100)}%
                         </p>
                       </motion.div>
                     ))}
@@ -295,13 +309,13 @@ function HomePage() {
                 {!loading && results.length === 0 && query && (
                   <div className="text-center py-20">
                     <p className="text-xl text-white/80 font-heading italic">
-                      Nature has many secrets, but we couldn't find that one.
+                      {t(language, "noResults")}
                     </p>
                     <button
                       onClick={() => setQuery("")}
                       className="mt-6 px-6 py-3 bg-white/20 backdrop-blur-md text-white rounded-full hover:bg-white/30"
                     >
-                      Try Another Search
+                      {t(language, "tryAnotherSearch")}
                     </button>
                   </div>
                 )}
